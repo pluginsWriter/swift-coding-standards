@@ -309,10 +309,10 @@ case .output(let data):
     isRead = false
 ```
 
-另外两条同类规则（均由 `swift-format` 强制）：
+另外两条同类要求：
 
-- **一行一个 `case`**（`OneCasePerLine`）：`case fill, fit, stretch` 应各占一行。
-- **一行一个变量声明**（`OneVariableDeclarationPerLine`）：`let width: Int?; let height: Int?` 拆成两行。
+- **枚举每行仅声明一个成员**：`case fill, fit, stretch` 应改为三行 `case`。本配置虽开启 `OneCasePerLine`，但 Swift 6.4.4 实测 `swift format lint --strict` **不会报告**逗号分隔的枚举成员，也不会将其自动拆行；人工 review 必须检查，不能把此项记为工具已通过。状态边界不直观时按 `references/comment-standards.md` 第 2.1 节添加有信息增益的注释。
+- **一行一个变量声明**（`OneVariableDeclarationPerLine`）：`let width: Int?; let height: Int?` 拆成两行，交由 `swift-format` 检查。
 
 ### 4.2 花括号（MUST）
 
@@ -473,7 +473,7 @@ bash "$SKILL/scripts/verify_file_header.sh" $DIRS --copyright "Example Corp. All
   **分工**：强制解包由 SwiftLint 的 `force_unwrapping` 强制（`.swift-format` 的 `NeverForceUnwrap` 显式关闭，避免两个工具重复报告同一问题，**不要把 false 改回 true**）；`try!` 由 swift-format 的 `NeverUseForceTry` 强制；`as!` 由 SwiftLint 的 `force_cast` 强制。
 - 禁止隐式解包可选 `String!`，唯一例外是 `@IBOutlet`。
 - **禁止 `unowned`**（原文：*Don't use `unowned`.*）—— 它等价于「隐式解包的弱引用」，与上面两条同源。用 `weak` + `guard let`。
-- 禁止对布尔做可选（`Bool?`），用独立状态枚举（`enum Availability { case enabled, disabled, unknown }`）。
+- 禁止对布尔做可选（`Bool?`），用独立状态枚举，例如 `Availability` 包含分别独占一行的 `enabled`、`disabled`、`unknown` 三个 `case`。
 - 可选变量不必写 `= nil`（`implicit_optional_initialization`）。
 - 只判断存在性、不使用值时用 `if value != nil`，而不是 `if let _ = value`。
 - 优先 `guard let` 早退出，避免多层 `if let` 嵌套；解包后的变量沿用原名（`guard let device = device else { ... }`）。
@@ -737,7 +737,7 @@ swiftlint lint --quiet 2>&1 | grep -oE '\([a-z_]+\)$' | sort | uniq -c | sort -r
 | 3.6 协议与泛型                | S1                                         | 否       |
 | 3.7 测试命名                 | 本标准                                        | 否       |
 | 4.0 人工排版边界               | 本标准（工具能力实测）                                | —       |
-| 4.1 分号 / 一行一语句           | S3 `DoNotUseSemicolons` / `OneCasePerLine` | 是       |
+| 4.1 分号 / 一行一语句           | S3 `DoNotUseSemicolons` / `OneCasePerLine`；逗号分隔枚举成员另需人工核验 | 部分       |
 | 4.2 花括号                  | S3 + S5 + S6                               | 是       |
 | 4.3 defer                | 本标准                                        | 部分      |
 | 4.4 单行白名单                | 本标准（**不采纳** S6 3.11.7）                     | 否（需判断）  |

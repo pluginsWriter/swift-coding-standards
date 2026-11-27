@@ -48,7 +48,7 @@ compatibility: Requires a Swift 6.x toolchain (for the bundled `swift format`) a
 
 ## 必须记住的高频规则
 
-- **禁止分号**：一行一条语句、一行一个 `case`、一行一个变量声明。
+- **禁止分号**：一行一条语句、一行一个 `case`、一行一个变量声明。 **注意**：`OneCasePerLine` 不检出 `case a, b` 形式的枚举成员，须人工逐项复核；枚举状态的非显然语义可以按 `references/comment-standards.md` 第 2.1 节加注释，简短行尾 `//` 与代码隔两个空格。
 - **花括号必须换行**：块内出现 ≥ 2 条语句时禁止压成一行；`{` 与关键字之间必须有空格（`defer {`，禁止 `defer{`）。
 - **`defer` 写法**：块内 1 条语句可单行 `defer { lock.unlock() }`，≥ 2 条必须换行展开。
 - **允许单行的白名单**：`defer`（单语句）、`guard ... else { return }`、单表达式函数体 / 计算属性、单语句 `switch` case、单表达式闭包。其余一律多行。

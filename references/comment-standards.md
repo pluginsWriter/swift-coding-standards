@@ -97,6 +97,23 @@ retryCount += 1
 
 ---
 
+### 2.1 枚举成员的状态说明
+
+枚举状态存在**名称不足以说明的生命周期、事件边界或副作用**时，可以紧邻对应成员写注释；不要为了覆盖率给每个 `case` 重述名称。公开 API 需要 Quick Help 中可见的说明时，在成员上方使用 `///`；内部状态的简短备注可以写在同一行，代码与 `//` **间隔两个空格**，`//` 后留一个空格。说明较长时移到成员上方独占一行。
+
+```swift
+enum Stage: Equatable {
+    case idle
+    case writingStart  // 等待底层写入完成回调，不表示设备已确认。
+    case awaitingStart  // 启动帧写入完成，等待设备应答。
+    case writingBlock
+}
+```
+
+`case writingStart // 说明`（仅一个间隔空格）会被本 skill 的 `swift format lint --strict` 报 `[Spacing]`。上述注释**不能代替**一行只声明一个枚举成员的独立要求；`OneCasePerLine` 在 Swift 6.4.4 的实测中不会诊断 `case idle, writingStart`，须单独人工复核，不能把格式工具通过当作分行合规。
+
+---
+
 ## 3. 文件结构标记 `// MARK:`
 
 ```swift
@@ -175,6 +192,7 @@ guard generation == connectionGeneration else { return }
 - [ ] 本次新增/修改的正文 `//` / `///` 是否遵守项目注释语言？不要把文件头合规误当正文合规。
 - [ ] 公开 API 与重要内部接口是否说明了调用契约？
 - [ ] 参数、返回值、抛出条件以及异步取消行为是否准确？
+- [ ] 枚举成员注释是否只说明非显然的状态边界？短行尾注释与代码是否隔两个空格？
 - [ ] 实现注释是否解释了**原因**，而不是复述代码？
 - [ ] `TODO` / `FIXME` 与并发假设是否可以追踪、且仍然有效？
 - [ ] `@unchecked Sendable` 等逃逸机制是否有说明可变性来源的注释？
